@@ -23,7 +23,7 @@
 #          historical behaviour and the legacy "Yes" value is still accepted.
 #   4.0.5-dev: Unreleased stability build for HTTP recovery after controller reboot.
 """
-<plugin key="UnifiPresence" name="Unifi Presence" author="Wizzard72" version="4.0.5-dev" wikilink="https://github.com/Wizzard72/Domoticz-Unifi-Presence">
+<plugin key="UnifiPresence" name="Unifi Presence" author="Wizzard72" version="4.0.5-dev-20261127T191651+0100" wikilink="https://github.com/Wizzard72/Domoticz-Unifi-Presence">
     <description>
         <h2>Unifi Presence Detection plugin</h2><br/>
         This plugin reads the Unifi Controller information such as the sensors on the Unifi Gateway.
