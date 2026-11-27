@@ -519,11 +519,15 @@ class BasePlugin:
         try:
             # Test simple pour vérifier si la session est encore valide
             if Parameters["Mode4"] == "unificontroller":
-                r = self._session.get("{}/api/s/{}/self".format(self._baseurl, self._site), 
-                                    cookies=self._Cookies, timeout=10)
+                r = self._session.get(f"{self._baseurl}/api/s/{self._site}/self",
+                                      verify=self._verify_ssl,
+                                      cookies=self._Cookies,
+                                      timeout=10)
             elif Parameters["Mode4"] == "dreammachinepro":
-                r = self._session.get("{}/proxy/network/api/s/{}/self".format(self._baseurl, self._site), 
-                                    cookies=self._Cookies, timeout=10)
+                r = self._session.get(f"{self._baseurl}/proxy/network/api/s/{self._site}/self",
+                                      verify=self._verify_ssl,
+                                      cookies=self._Cookies,
+                                      timeout=10)
             else:
                 Domoticz.Debug(strName+"Unknown controller type")
                 return False
@@ -763,16 +767,22 @@ class BasePlugin:
         try:
             if Parameters["Mode4"] == "unificontroller":
                 try:
-                    r = self._session.get("{}/api/s/{}/stat/device".format(self._baseurl, self._site), verify=self._verify_ssl, cookies=self._Cookies)
+                    r = self._session.get(f"{self._baseurl}/api/s/{self._site}/stat/device",
+                                          verify=self._verify_ssl,
+                                          cookies=self._Cookies,
+                                          timeout=10)
                 except:
                     Domoticz.Error("Problem retrieving data. Trying to login...")
                     self._lastloginfailed = True
                     oke = 1
             elif Parameters["Mode4"] == "dreammachinepro":
-                r = self._session.get("{}/proxy/network/api/s/{}/stat/device".format(self._baseurl, self._site), verify=self._verify_ssl, cookies=self._Cookies)
+                r = self._session.get(f"{self._baseurl}/proxy/network/api/s/{self._site}/stat/device",
+                                      verify=self._verify_ssl,
+                                      cookies=self._Cookies,
+                                      timeout=10)
             else:
                 Domoticz.Error("Check configuration!!")
-        
+
             if oke == 0:
                 self._current_status_code = r.status_code
             else:
@@ -907,9 +917,15 @@ class BasePlugin:
         urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
         try:
             if Parameters["Mode4"] == "unificontroller":
-                r = self._session.get("{}/api/s/{}/stat/sta".format(self._baseurl, self._site, verify=self._verify_ssl), cookies=self._Cookies)
+                r = self._session.get(f"{self._baseurl}/api/s/{self._site}/stat/sta",
+                                      verify=self._verify_ssl,
+                                      cookies=self._Cookies,
+                                      timeout=10)
             elif Parameters["Mode4"] == "dreammachinepro":
-                r = self._session.get("{}/proxy/network/api/s/{}/stat/sta".format(self._baseurl, self._site, verify=self._verify_ssl), cookies=self._Cookies)
+                r = self._session.get(f"{self._baseurl}/proxy/network/api/s/{self._site}/stat/sta",
+                                      verify=self._verify_ssl,
+                                      cookies=self._Cookies,
+                                      timeout=10)
             else:
                 Domoticz.Error("Check configuration!!")
             self._current_status_code = r.status_code
@@ -930,14 +946,14 @@ class BasePlugin:
                         if str(item['mac']) == mac_id and not item['is_wired']:
                             # Check if device is truly connected by looking at multiple indicators
                             is_connected = True
-                            
+
                             # Check if device has disconnect_timestamp and no recent activity
                             if 'disconnect_timestamp' in item:
                                 # If there's a disconnect timestamp, check if device is really active
                                 current_time = int(time.time())
                                 disconnect_time = item['disconnect_timestamp']
                                 last_seen = item.get('last_seen', 0)
-                                
+
                                 # Device is disconnected if:
                                 # 1. Disconnect timestamp exists AND
                                 # 2. Last seen is not more recent than disconnect timestamp AND
@@ -945,7 +961,7 @@ class BasePlugin:
                                 if (last_seen <= disconnect_time and 
                                     (current_time - disconnect_time) > 300):
                                     is_connected = False
-                            
+
                             if is_connected:
                                 # Found MAC address in API output and device is still connected
                                 Domoticz.Log(strName+"Found device: "+phone_name+" with MAC "+mac_id+" (connected)")
@@ -963,9 +979,9 @@ class BasePlugin:
                 Domoticz.Log(strName+"Invalid login, or login has expired")
                 self.login()
         except requests.exceptions.ReadTimeout:
-            Domoticz.Error(strName+"Request to "+Parameters["Mode4"]+" timed out.")
+            Domoticz.Error(f"{strName}Request to " + Parameters["Mode4"] + " timed out.")
         except requests.exceptions.ConnectionError:
-            Domoticz.Error(strName+"Connection refused to "+Parameters["Mode4"])
+            Domoticz.Error(f"{strName}Connection refused to " + Parameters["Mode4"])
             self.login()
 
 
@@ -974,9 +990,9 @@ class BasePlugin:
         self._block_data['cmd'] ='block-sta'
         self._block_data['mac'] = mac
         if Parameters["Mode4"] == "unificontroller":
-            r = self._session.post("{}/api/s/{}/cmd/stamgr".format(self._baseurl, self._site, verify=self._verify_ssl), data=json.dumps(self._block_data), verify=self._verify_ssl).status_code
+            r = self._session.post("{}/api/s/{}/cmd/stamgr".format(self._baseurl, self._site, verify=self._verify_ssl), data=json.dumps(self._block_data), verify=self._verify_ssl, timeout=10).status_code
         elif Parameters["Mode4"] == "dreammachinepro":
-            r = self._session.post("{}/proxy/network/api/s/{}/cmd/stamgr".format(self._baseurl, self._site, verify=self._verify_ssl), data=json.dumps(self._block_data), verify=self._verify_ssl).status_code
+            r = self._session.post("{}/proxy/network/api/s/{}/cmd/stamgr".format(self._baseurl, self._site, verify=self._verify_ssl), data=json.dumps(self._block_data), verify=self._verify_ssl, timeout=10).status_code
         else:
             Domoticz.Error("Check configuration!!")
 
@@ -995,9 +1011,9 @@ class BasePlugin:
         self._block_data['cmd'] ='unblock-sta'
         self._block_data['mac'] = mac
         if Parameters["Mode4"] == "unificontroller":
-            r = self._session.post("{}/api/s/{}/cmd/stamgr".format(self._baseurl, self._site, verify=self._verify_ssl), data=json.dumps(self._block_data), verify=self._verify_ssl).status_code
+            r = self._session.post("{}/api/s/{}/cmd/stamgr".format(self._baseurl, self._site, verify=self._verify_ssl), data=json.dumps(self._block_data), verify=self._verify_ssl, timeout=10).status_code
         elif Parameters["Mode4"] == "dreammachinepro":
-            r = self._session.post("{}/proxy/network/api/s/{}/cmd/stamgr".format(self._baseurl, self._site, verify=self._verify_ssl), data=json.dumps(self._block_data), verify=self._verify_ssl).status_code
+            r = self._session.post("{}/proxy/network/api/s/{}/cmd/stamgr".format(self._baseurl, self._site, verify=self._verify_ssl), data=json.dumps(self._block_data), verify=self._verify_ssl, timeout=10).status_code
         else:
             Domoticz.Error("Check configuration!!")
 
@@ -1018,12 +1034,12 @@ class BasePlugin:
             svalueOn = "On"
             nvalueOn = 1
             svalueOff = "Off"
-            nvalueOff = 0
         else:
             svalueOn = "30" # 30 = ON
             nvalueOn = 30
             svalueOff = "0"
-            nvalueOff = 0  # 0 = OFF
+        nvalueOff = 0
+
         for x in range(self.total_devices_count):
             #Domoticz.Log(self.Matrix[x][0] + " - " + str(self.Matrix[x][1]) + " - " + str(self.Matrix[x][2]) + " - " + self.Matrix[x][3] + " - " + self.Matrix[x][4] + " - " + self.Matrix[x][5] + " - " + self.Matrix[x][6] + " - " +str(self.Matrix[x][7]))
             if self.Matrix[x][3] == "Off" and self.Matrix[x][4] == "No" and self.Matrix[x][5] == "No":
@@ -1108,9 +1124,15 @@ class BasePlugin:
         strName = "detect Unifi Devices: "
         try:
             if Parameters["Mode4"] == "unificontroller":
-                r = self._session.get("{}/api/s/{}/stat/device".format(self._baseurl, self._site), verify=self._verify_ssl, cookies=self._Cookies)
+                r = self._session.get(f"{self._baseurl}/api/s/{self._site}/stat/device", 
+                                      verify=self._verify_ssl, 
+                                      cookies=self._Cookies, 
+                                      timeout=10)
             elif Parameters["Mode4"] == "dreammachinepro":
-                r = self._session.get("{}/proxy/network/api/s/{}/stat/device".format(self._baseurl, self._site), verify=self._verify_ssl, cookies=self._Cookies)
+                r = self._session.get(f"{self._baseurl}/proxy/network/api/s/{self._site}/stat/device", 
+                                      verify=self._verify_ssl, 
+                                      cookies=self._Cookies, 
+                                      timeout=10)
             else:
                 Domoticz.Error("Check configuration!!")
             self._current_status_code = r.status_code
