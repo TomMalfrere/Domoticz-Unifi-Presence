@@ -21,8 +21,9 @@
 #          AP/switch/gateway details entirely: no CPU or memory devices are created
 #          or updated, as those are better collected over SNMP. 'block' keeps the
 #          historical behaviour and the legacy "Yes" value is still accepted.
+#   4.0.5-dev: Unreleased stability build for HTTP recovery after controller reboot.
 """
-<plugin key="UnifiPresence" name="Unifi Presence" author="Wizzard72" version="4.0.4" wikilink="https://github.com/Wizzard72/Domoticz-Unifi-Presence">
+<plugin key="UnifiPresence" name="Unifi Presence" author="Wizzard72" version="4.0.5-dev" wikilink="https://github.com/Wizzard72/Domoticz-Unifi-Presence">
     <description>
         <h2>Unifi Presence Detection plugin</h2><br/>
         This plugin reads the Unifi Controller information such as the sensors on the Unifi Gateway.
@@ -81,6 +82,10 @@ import urllib3
 from requests import Session
 from typing import Pattern, Dict, Union
 from datetime import datetime
+
+PLUGIN_VERSION = "4.0.5-dev"
+BUILD_TIMESTAMP = "2026-11-27T19:16:51+01:00"
+
 # https://ubntwiki.com/products/software/unifi-controller/api
 
 
@@ -243,6 +248,7 @@ class BasePlugin:
 
     def onStart(self):
         strName = "onStart: "
+        Domoticz.Log(f"{strName}Unifi Presence {PLUGIN_VERSION} ({BUILD_TIMESTAMP})")
         Domoticz.Debug(strName+"called")
 
         #self._login_data['username'] = Parameters["Username"]
@@ -302,7 +308,7 @@ class BasePlugin:
 
         # create devices
         self.login()
-        
+
         if Devices[self.UNIFI_OFF_DELAY].nValue == 0:
             self._Off_Delay = 0
         else:
